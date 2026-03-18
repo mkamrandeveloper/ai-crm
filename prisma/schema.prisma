@@ -1,0 +1,177 @@
+// ============================================================
+// Prisma Schema — AI Lead CRM (Multi-Tenant)
+// Every tenant-scoped model includes org_id FK
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Organization (Tenant) ──────────────────────────────────
+model Organization {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  subscriptionTier String  @default("free") // free | pro | enterprise
+  settings        Json     @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users        User[]
+  leads        Lead[]
+  activities   Activity[]
+  workflows    Workflow[]
+  messageLogs  MessageLog[]
+
+  @@map("organizations")
+}
+
+// ── User ──────────────────────────────────────────────────
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String   @default("member") // owner | admin | member
+  orgId         String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  accounts      Account[]
+  sessions      Session[]
+
+  @@map("users")
+}
+
+// ── NextAuth Models ────────────────────────────────────────
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ── Lead ──────────────────────────────────────────────────
+model Lead {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  email     String?
+  phone     String?
+  source    String   @default("manual")  // manual | webhook | whatsapp | web_form | referral
+  status    String   @default("new")     // new | contacted | qualified | converted | lost
+  score     Int      @default(0)         // 0–100
+  category  String   @default("Cold")   // Hot | Warm | Cold
+  notes     String?  @db.Text
+  metadata  Json     @default("{}")      // flexible extra fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  activities   Activity[]
+  messageLogs  MessageLog[]
+
+  @@index([orgId])
+  @@index([orgId, status])
+  @@index([orgId, score])
+  @@map("leads")
+}
+
+// ── Activity ──────────────────────────────────────────────
+model Activity {
+  id        String   @id @default(cuid())
+  orgId     String
+  leadId    String
+  type      String   // lead_created | status_changed | ai_qualified | email_sent | whatsapp_sent | note_added
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([leadId])
+  @@map("activities")
+}
+
+// ── Workflow ──────────────────────────────────────────────
+model Workflow {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  description String?
+  trigger     String   // ON_LEAD_CREATED | ON_LEAD_UPDATED | ON_SCORE_CHANGED
+  conditions  Json     @default("[]")  // [{field, operator, value}]
+  actions     Json     @default("[]")  // [{type, config, delay}]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@map("workflows")
+}
+
+// ── MessageLog ────────────────────────────────────────────
+model MessageLog {
+  id         String   @id @default(cuid())
+  orgId      String
+  leadId     String?
+  channel    String   // email | whatsapp
+  provider   String   // nodemailer | twilio | meta | baileys | mock
+  recipient  String
+  subject    String?
+  body       String   @db.Text
+  status     String   @default("sent") // sent | failed | pending
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([orgId])
+  @@index([leadId])
+  @@map("message_logs")
+}
