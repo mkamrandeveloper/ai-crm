@@ -13,7 +13,7 @@ export default async function DashboardLayout({
   if (!session) redirect("/login");
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-deep-gradient">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         {children}

@@ -32,37 +32,36 @@ function StatCard({
   subtitle,
   icon: Icon,
   trend,
-  color = "blue",
+  accentClass = "stat-accent-blue",
+  iconBg = "from-blue-600/20 to-blue-500/10",
+  iconColor = "text-blue-400",
+  delay = "delay-1"
 }: {
   title: string;
   value: string | number;
   subtitle?: string;
   icon: any;
   trend?: number;
-  color?: string;
+  accentClass?: string;
+  iconBg?: string;
+  iconColor?: string;
+  delay?: string;
 }) {
-  const colorMap: Record<string, string> = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    purple: "bg-purple-50 text-purple-600",
-  };
-
   return (
-    <Card>
+    <Card className={`${accentClass} animate-slide-up ${delay}`}>
       <CardContent className="pt-6">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm font-medium text-slate-500">{title}</p>
-            <p className="text-3xl font-bold text-slate-900 mt-1">{value}</p>
-            {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+            <p className="text-sm font-medium text-slate-400">{title}</p>
+            <p className="text-3xl font-display font-bold text-white mt-1">{value}</p>
+            {subtitle && <p className="text-xs text-slate-500 mt-1">{subtitle}</p>}
           </div>
-          <div className={`p-2.5 rounded-xl ${colorMap[color]}`}>
-            <Icon className="w-5 h-5" />
+          <div className={`p-2.5 rounded-xl bg-gradient-to-br ${iconBg} border border-white/[0.06]`}>
+            <Icon className={`w-5 h-5 ${iconColor}`} />
           </div>
         </div>
         {trend !== undefined && (
-          <div className="flex items-center gap-1 mt-3 text-xs text-emerald-600">
+          <div className="flex items-center gap-1 mt-3 text-xs text-emerald-400">
             <ArrowUpRight className="w-3 h-3" />
             <span>{trend > 0 ? `+${trend}` : trend} this week</span>
           </div>
@@ -73,13 +72,13 @@ function StatCard({
 }
 
 function ActivityFeed({ activities }: { activities: any[] }) {
-  const iconMap: Record<string, { icon: string; color: string }> = {
-    lead_created: { icon: "👤", color: "bg-blue-50" },
-    ai_qualified: { icon: "🤖", color: "bg-purple-50" },
-    email_sent: { icon: "📧", color: "bg-green-50" },
-    whatsapp_sent: { icon: "💬", color: "bg-emerald-50" },
-    status_changed: { icon: "🔄", color: "bg-amber-50" },
-    note_added: { icon: "📝", color: "bg-slate-50" },
+  const iconMap: Record<string, { icon: string; bg: string }> = {
+    lead_created: { icon: "👤", bg: "bg-blue-500/15" },
+    ai_qualified: { icon: "🤖", bg: "bg-purple-500/15" },
+    email_sent: { icon: "📧", bg: "bg-green-500/15" },
+    whatsapp_sent: { icon: "💬", bg: "bg-emerald-500/15" },
+    status_changed: { icon: "🔄", bg: "bg-amber-500/15" },
+    note_added: { icon: "📝", bg: "bg-slate-500/15" },
   };
 
   const getDetail = (a: any) => {
@@ -94,19 +93,19 @@ function ActivityFeed({ activities }: { activities: any[] }) {
   return (
     <div className="space-y-3">
       {activities.slice(0, 8).map((a) => {
-        const meta = iconMap[a.type] || { icon: "⚡", color: "bg-slate-50" };
+        const meta = iconMap[a.type] || { icon: "⚡", bg: "bg-slate-500/15" };
         return (
-          <div key={a.id} className="flex items-start gap-3">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${meta.color}`}>
+          <div key={a.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${meta.bg}`}>
               {meta.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-700 truncate">
+              <p className="text-sm font-medium text-slate-200 truncate">
                 {a.lead?.name || "Unknown Lead"}
               </p>
               <p className="text-xs text-slate-500 truncate">{getDetail(a)}</p>
             </div>
-            <span className="text-xs text-slate-400 flex-shrink-0">
+            <span className="text-xs text-slate-600 flex-shrink-0">
               {new Date(a.createdAt).toLocaleDateString()}
             </span>
           </div>
@@ -115,6 +114,20 @@ function ActivityFeed({ activities }: { activities: any[] }) {
     </div>
   );
 }
+
+const darkTooltipStyle = {
+  contentStyle: {
+    background: 'rgba(14, 18, 40, 0.95)',
+    border: '1px solid rgba(255,255,255,0.1)',
+    borderRadius: '12px',
+    color: '#e2e8f0',
+    fontSize: '12px',
+    backdropFilter: 'blur(20px)',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.5)'
+  },
+  itemStyle: { color: '#94a3b8' },
+  labelStyle: { color: '#f1f5f9', fontWeight: 600, marginBottom: 4 }
+};
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -132,7 +145,7 @@ export default function DashboardPage() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-slate-500">Loading dashboard...</p>
         </div>
       </div>
@@ -153,61 +166,38 @@ export default function DashboardPage() {
   }));
 
   const categoryData = [
-    { name: "Hot", value: stats.leadsByCategory?.Hot || 0, icon: Flame, color: "text-red-500" },
-    { name: "Warm", value: stats.leadsByCategory?.Warm || 0, icon: Thermometer, color: "text-amber-500" },
-    { name: "Cold", value: stats.leadsByCategory?.Cold || 0, icon: Snowflake, color: "text-blue-500" },
+    { name: "Hot", value: stats.leadsByCategory?.Hot || 0, icon: Flame, color: "text-red-400", bg: "from-red-500/15 to-red-500/5", border: "border-red-500/20" },
+    { name: "Warm", value: stats.leadsByCategory?.Warm || 0, icon: Thermometer, color: "text-amber-400", bg: "from-amber-500/15 to-amber-500/5", border: "border-amber-500/20" },
+    { name: "Cold", value: stats.leadsByCategory?.Cold || 0, icon: Snowflake, color: "text-blue-400", bg: "from-blue-500/15 to-blue-500/5", border: "border-blue-500/20" },
   ];
 
   return (
     <div className="p-8 space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+      <div className="animate-slide-up">
+        <h1 className="text-2xl font-display font-bold text-white">Dashboard</h1>
         <p className="text-slate-500 mt-1">Your lead generation overview</p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Leads"
-          value={stats.totalLeads}
-          icon={Users}
-          trend={stats.newLeadsThisWeek}
-          subtitle="All time"
-          color="blue"
-        />
-        <StatCard
-          title="Conversion Rate"
-          value={`${stats.conversionRate}%`}
-          icon={TrendingUp}
-          subtitle="Leads → Converted"
-          color="green"
-        />
-        <StatCard
-          title="Avg AI Score"
-          value={`${stats.avgScore}/100`}
-          icon={Target}
-          subtitle="Qualification average"
-          color="purple"
-        />
-        <StatCard
-          title="New This Week"
-          value={stats.newLeadsThisWeek}
-          icon={Zap}
-          subtitle="Last 7 days"
-          color="amber"
-        />
+        <StatCard title="Total Leads" value={stats.totalLeads} icon={Users} trend={stats.newLeadsThisWeek} subtitle="All time" accentClass="stat-accent-blue" iconBg="from-blue-600/20 to-blue-500/10" iconColor="text-blue-400" delay="delay-1" />
+        <StatCard title="Conversion Rate" value={`${stats.conversionRate}%`} icon={TrendingUp} subtitle="Leads → Converted" accentClass="stat-accent-green" iconBg="from-emerald-600/20 to-emerald-500/10" iconColor="text-emerald-400" delay="delay-2" />
+        <StatCard title="Avg AI Score" value={`${stats.avgScore}/100`} icon={Target} subtitle="Qualification average" accentClass="stat-accent-purple" iconBg="from-purple-600/20 to-purple-500/10" iconColor="text-purple-400" delay="delay-3" />
+        <StatCard title="New This Week" value={stats.newLeadsThisWeek} icon={Zap} subtitle="Last 7 days" accentClass="stat-accent-amber" iconBg="from-amber-600/20 to-amber-500/10" iconColor="text-amber-400" delay="delay-4" />
       </div>
 
       {/* Category heat pills */}
       <div className="grid grid-cols-3 gap-4">
-        {categoryData.map(({ name, value, icon: Icon, color }) => (
-          <Card key={name}>
+        {categoryData.map(({ name, value, icon: Icon, color, bg, border }, i) => (
+          <Card key={name} className={`animate-slide-up delay-${i + 3} ${border}`}>
             <CardContent className="pt-5 pb-4">
               <div className="flex items-center gap-3">
-                <Icon className={`w-6 h-6 ${color}`} />
+                <div className={`p-2 rounded-xl bg-gradient-to-br ${bg} border border-white/[0.06]`}>
+                  <Icon className={`w-5 h-5 ${color}`} />
+                </div>
                 <div>
-                  <p className="text-2xl font-bold text-slate-900">{value}</p>
+                  <p className="text-2xl font-display font-bold text-white">{value}</p>
                   <p className="text-sm text-slate-500">{name} Leads</p>
                 </div>
               </div>
@@ -219,7 +209,7 @@ export default function DashboardPage() {
       {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Monthly trend */}
-        <Card>
+        <Card className="animate-slide-up delay-5">
           <CardHeader>
             <CardTitle>Lead Trend</CardTitle>
             <CardDescription>New leads and conversions over time</CardDescription>
@@ -227,20 +217,20 @@ export default function DashboardPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={stats.monthlyTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="leads" stroke="#3b82f6" strokeWidth={2} dot={false} name="Total Leads" />
-                <Line type="monotone" dataKey="converted" stroke="#10b981" strokeWidth={2} dot={false} name="Converted" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} />
+                <Tooltip {...darkTooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: '12px', color: '#94a3b8' }} />
+                <Line type="monotone" dataKey="leads" stroke="#6366f1" strokeWidth={2.5} dot={false} name="Total Leads" />
+                <Line type="monotone" dataKey="converted" stroke="#34d399" strokeWidth={2.5} dot={false} name="Converted" />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
         {/* Leads by source */}
-        <Card>
+        <Card className="animate-slide-up delay-6">
           <CardHeader>
             <CardTitle>Leads by Source</CardTitle>
             <CardDescription>Where your leads are coming from</CardDescription>
@@ -248,11 +238,17 @@ export default function DashboardPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={sourceChartData} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} width={70} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} name="Leads" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} />
+                <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#94a3b8' }} width={70} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} />
+                <Tooltip {...darkTooltipStyle} />
+                <Bar dataKey="value" fill="url(#barGradient)" radius={[0, 6, 6, 0]} name="Leads" />
+                <defs>
+                  <linearGradient id="barGradient" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#3b82f6" />
+                    <stop offset="100%" stopColor="#818cf8" />
+                  </linearGradient>
+                </defs>
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -271,20 +267,20 @@ export default function DashboardPage() {
             <div className="flex items-center gap-6">
               <ResponsiveContainer width={160} height={160}>
                 <PieChart>
-                  <Pie data={statusChartData} dataKey="value" cx="50%" cy="50%" outerRadius={70} innerRadius={40}>
+                  <Pie data={statusChartData} dataKey="value" cx="50%" cy="50%" outerRadius={70} innerRadius={40} strokeWidth={0}>
                     {statusChartData.map((entry, i) => (
                       <Cell key={i} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip {...darkTooltipStyle} />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {statusChartData.map((s) => (
-                  <div key={s.name} className="flex items-center gap-2 text-sm">
+                  <div key={s.name} className="flex items-center gap-2.5 text-sm">
                     <div className="w-3 h-3 rounded-full" style={{ background: s.fill }} />
-                    <span className="text-slate-600">{s.name}</span>
-                    <span className="ml-auto font-semibold text-slate-900">{s.value}</span>
+                    <span className="text-slate-400">{s.name}</span>
+                    <span className="ml-auto font-semibold text-white">{s.value}</span>
                   </div>
                 ))}
               </div>
@@ -302,7 +298,7 @@ export default function DashboardPage() {
             {stats.recentActivity.length > 0 ? (
               <ActivityFeed activities={stats.recentActivity} />
             ) : (
-              <p className="text-sm text-slate-400 text-center py-8">No activity yet</p>
+              <p className="text-sm text-slate-600 text-center py-8">No activity yet</p>
             )}
           </CardContent>
         </Card>
